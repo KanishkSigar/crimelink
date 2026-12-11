@@ -1,0 +1,20 @@
+[
+  {
+    "complaints": 105,
+    "rings_detected": 9,
+    "modularity_q": 0.8644,
+    "latency_ms": 69.29
+  },
+  {
+    "complaints": 254,
+    "rings_detected": 13,
+    "modularity_q": 0.8412,
+    "latency_ms": 208.57
+  },
+  {
+    "complaints": 735,
+    "rings_detected": 19,
+    "modularity_q": 0.7889,
+    "latency_ms": 2269.8
+  }
+]
