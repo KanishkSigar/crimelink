@@ -28,6 +28,11 @@ def set_cell_margins(cell, top=60, bottom=60, left=80, right=80):
     tcPr.append(tcMar)
 
 
+def set_row_cant_split(row):
+    trPr = row._tr.get_or_add_trPr()
+    trPr.append(parse_xml(f'<w:cantSplit {nsdecls("w")}/>'))
+
+
 def set_cell_bg(cell, hex_color):
     shading = parse_xml(f'<w:shd {nsdecls("w")} w:fill="{hex_color}"/>')
     cell._tc.get_or_add_tcPr().append(shading)
@@ -87,11 +92,11 @@ def build_report(toc_pages: dict[str, str] | None = None):
             "Abstract": "5",
             "1": "6",
             "2": "8",
-            "3": "11",
-            "4": "13",
-            "5": "15",
-            "6": "16",
-            "References": "20",
+            "3": "10",
+            "4": "12",
+            "5": "14",
+            "6": "15",
+            "References": "19",
         }
 
     doc = Document()
@@ -433,6 +438,26 @@ def build_report(toc_pages: dict[str, str] | None = None):
         "ranking, explainable evidence dossier synthesis, and reproducible ground-truth benchmarking. Live interception of "
         "classified production police databases and automated bank-freeze execution without judicial authorization remain "
         "explicitly outside the project scope to comply with statutory data privacy norms.",
+        align=WD_ALIGN_PARAGRAPH.JUSTIFY, space_before=0, space_after=6, line_spacing=1.5, size=12
+    )
+
+    add_sec("1.4 Existing Scenario and Operational Limitations")
+    add_p(
+        "Under the current operational scenario, complaints registered on NCRP 1930 are stored in siloed relational tables "
+        "and forwarded to local police stations based on victim geography. Investigating officers perform manual triage and "
+        "single-field SQL searches (such as looking up one phone number within local records). This workflow exhibits three "
+        "major limitations: (1) relational tables fail to trace multi-hop paths across bank accounts, UPI VPAs, and domains; "
+        "(2) exact-match queries miss syndicates that rotate burner SIM cards while reusing identical social engineering "
+        "scripts; and (3) investigators lack a unified visual overview of cross-state mule hubs.",
+        align=WD_ALIGN_PARAGRAPH.JUSTIFY, space_before=0, space_after=6, line_spacing=1.5, size=12
+    )
+
+    add_sec("1.5 Proposed Approach and Expected Contribution")
+    add_p(
+        "CrimeLink overcomes these limitations by uniting hybrid deterministic NLP extraction, masked TF-IDF script similarity, "
+        "weighted bipartite graph construction, and Louvain community detection inside an interactive browser-based dashboard. "
+        "The expected contribution is a reproducible, low-latency investigative workbench capable of grouping dispersed "
+        "complaints into FRSS-ranked fraud rings and generating legally interpretable evidence chains in real time.",
         align=WD_ALIGN_PARAGRAPH.JUSTIFY, space_before=0, space_after=10, line_spacing=1.5, size=12
     )
 
@@ -509,20 +534,21 @@ def build_report(toc_pages: dict[str, str] | None = None):
     for ci, w in enumerate([Inches(0.5), Inches(1.25), Inches(1.35), Inches(1.2), Inches(1.7)]):
         t_lit.columns[ci].width = w
     for ri, rdata in enumerate(lit_rows):
+        set_row_cant_split(t_lit.rows[ri])
         cells = t_lit.rows[ri].cells
         for ci, txt in enumerate(rdata):
             if ri == 0:
                 set_cell_bg(cells[ci], "D9E2EC")
             p = cells[ci].paragraphs[0]
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER if (ri == 0 or ci == 0) else WD_ALIGN_PARAGRAPH.LEFT
-            p.paragraph_format.space_before = Pt(2)
-            p.paragraph_format.space_after = Pt(2)
-            p.paragraph_format.line_spacing = 1.1
+            p.paragraph_format.space_before = Pt(1.5)
+            p.paragraph_format.space_after = Pt(1.5)
+            p.paragraph_format.line_spacing = 1.05
             r = p.add_run(txt)
             r.font.name = "Times New Roman"
-            r.font.size = Pt(8.5 if ri == 0 else 8.2)
+            r.font.size = Pt(8.2 if ri == 0 else 7.8)
             r.font.bold = (ri == 0 or ci == 0)
-            set_cell_margins(cells[ci], top=45, bottom=45, left=50, right=50)
+            set_cell_margins(cells[ci], top=28, bottom=28, left=45, right=45)
 
     add_p("Table 2.1 Comparative Summary of Representative Existing Studies",
           align=WD_ALIGN_PARAGRAPH.CENTER, space_before=4, space_after=10, line_spacing=1.15, size=10, bold=True)
@@ -572,6 +598,15 @@ def build_report(toc_pages: dict[str, str] | None = None):
     ]
     for o in objs:
         add_p(o, align=WD_ALIGN_PARAGRAPH.JUSTIFY, space_before=2, space_after=4, line_spacing=1.5, size=12)
+
+    add_sec("3.4 Expected Impact and Measurable Targets")
+    add_p(
+        "Upon full evaluation, CrimeLink targets high-precision recovery of multi-hop synthetic fraud rings (exceeding 90% "
+        "pairwise F1), sub-second processing on regional complaint batches of 100 to 300 dockets on standard CPU hardware, "
+        "and dramatic reduction in manual cross-referencing effort by surfacing shared mule infrastructure alongside "
+        "human-readable judicial evidence chains.",
+        align=WD_ALIGN_PARAGRAPH.JUSTIFY, space_before=0, space_after=10, line_spacing=1.5, size=12
+    )
 
     doc.add_page_break()
 
