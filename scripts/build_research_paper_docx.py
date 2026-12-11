@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from docx import Document
 from docx.shared import Inches, Pt, RGBColor
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.section import WD_SECTION
 from docx.oxml import OxmlElement, parse_xml
@@ -123,36 +123,32 @@ def build_paper():
     # Paper Title
     add_p(
         "CrimeLink: A Graph-Based Cross-Complaint Correlation System for Cybercrime Fraud Detection",
-        align=WD_ALIGN_PARAGRAPH.CENTER, before=0, after=10, spacing=1.15, bold=True, size=18
+        align=WD_ALIGN_PARAGRAPH.CENTER, before=0, after=12, spacing=1.15, bold=True, size=18
     )
 
-    # Two student authors side-by-side (NO professor name, matching FlockSight student-author format)
-    t_auth = doc.add_table(rows=1, cols=2)
-    t_auth.alignment = WD_TABLE_ALIGNMENT.CENTER
-    t_auth.autofit = False
-    remove_table_borders(t_auth)
-    t_auth.columns[0].width = Inches(3.5)
-    t_auth.columns[1].width = Inches(3.5)
+    # Three authors formatted in clean paragraphs using centered tab stops (no tables)
+    tab_positions = [1.15, 3.60, 6.05]
 
-    authors = [
-        ("1st Kanishk Sigar", "Department of Computer Science and Engineering\nGraphic Era Hill University\nDehradun, India\nkanishksigar@gmail.com"),
-        ("2nd Devanshi Rawat", "Department of Computer Science and Engineering\nGraphic Era Hill University\nDehradun, India"),
-    ]
-    for idx, (aname, aaff) in enumerate(authors):
-        c = t_auth.rows[0].cells[idx]
-        p = c.paragraphs[0]
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p.paragraph_format.space_before = Pt(2)
-        p.paragraph_format.space_after = Pt(10)
-        p.paragraph_format.line_spacing = 1.12
-        r1 = p.add_run(aname + "\n")
-        r1.font.name = "Times New Roman"
-        r1.font.size = Pt(10.5)
-        r1.font.bold = True
-        r2 = p.add_run(aaff)
-        r2.font.name = "Times New Roman"
-        r2.font.size = Pt(9.5)
-        r2.font.italic = True
+    def add_author_row(cols_text, size=9.5, bold=False, italic=False, after=1.5):
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        p.paragraph_format.space_before = Pt(0)
+        p.paragraph_format.space_after = Pt(after)
+        p.paragraph_format.line_spacing = 1.1
+        for pos in tab_positions:
+            p.paragraph_format.tab_stops.add_tab_stop(Inches(pos), WD_TAB_ALIGNMENT.CENTER)
+        r = p.add_run("\t" + "\t".join(cols_text))
+        r.font.name = "Times New Roman"
+        r.font.size = Pt(size)
+        r.font.bold = bold
+        r.font.italic = italic
+        r.font.color.rgb = RGBColor(0, 0, 0)
+        return p
+
+    add_author_row(["1st Kanishk Sigar", "2nd Devanshi Rawat", "3rd Ms. Shraddha Kaparwan"], size=10.5, bold=True, after=2)
+    add_author_row(["Dept. of Computer Science & Eng.", "Dept. of Computer Science & Eng.", "Asst. Professor, Dept. of CSE"], size=9.0, italic=True, after=1.5)
+    add_author_row(["Graphic Era Hill University", "Graphic Era Hill University", "Graphic Era Hill University"], size=9.0, italic=True, after=1.5)
+    add_author_row(["Dehradun, India", "Dehradun, India", "Dehradun, India"], size=9.0, italic=True, after=10)
 
     # Section 1: Continuous Two-Column IEEE Body
     sec_body = doc.add_section(WD_SECTION.CONTINUOUS)
