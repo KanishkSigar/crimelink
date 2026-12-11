@@ -722,33 +722,31 @@ def build_report(toc_pages: dict[str, str] | None = None):
         "To provide an instantly accessible live web demonstration without cold-start server latency, the CrimeLink web "
         "application is integrated directly into the first author's portfolio website at route /crimelink/ (built cleanly with "
         "Astro 5 across 49 static pages). The client loads the pre-computed benchmark graph bundle exported by evaluator.py "
-        "and additionally executes real-time browser-side entity extraction and correlation when investigators submit new "
-        "unstructured complaint text.",
+        "and provides two uncluttered operational tabs: Fraud Ring Explorer and Test New Complaint, executing real-time "
+        "browser-side entity extraction and correlation when investigators submit new unstructured complaint text.",
         align=WD_ALIGN_PARAGRAPH.JUSTIFY, space_before=0, space_after=6, line_spacing=1.5, size=12
     )
 
     add_sec("6.2 Interactive Dashboard Modules (Live Screenshots)")
     add_p(
-        "Fig. 6.1 shows the primary Graph & Rings workbench, featuring top-level KPI cards (105 complaints, 9 rings surfaced, "
-        "25 flagged mule hubs, Rs. 4.25 Cr exposed loss, Q = 0.864, 99.82% F1), the FRSS-ranked ring sidebar, the interactive "
-        "Cytoscape.js bipartite graph for CL-RING-01, and the Explainability Dossier enumerating exact multi-hop evidence chains. "
-        "Fig. 6.2 demonstrates the full multi-ring network overview displaying all detected clusters simultaneously.",
+        "Fig. 6.1 shows the primary Fraud Ring Explorer workbench, featuring four top-level summary cards (105 total complaints, "
+        "9 detected fraud rings, 25 shared mule entities, and Rs. 4.25 Cr total reported loss), the searchable ring sidebar, "
+        "the interactive Cytoscape.js connection map for CL-RING-01, and the plain-language Connection Summary panel explaining "
+        "why cases are linked. Fig. 6.2 demonstrates the full multi-ring overview displaying all detected clusters together.",
         align=WD_ALIGN_PARAGRAPH.JUSTIFY, space_before=0, space_after=6, line_spacing=1.5, size=12
     )
 
-    add_figure(ASSETS / "ui_workbench.png", "Fig. 6.1 CrimeLink Web Workbench Inspecting CL-RING-01 Subgraph and Explainability Dossier", width_in=5.8)
-    add_figure(ASSETS / "ui_all_rings.png", "Fig. 6.2 Multi-Ring Bipartite Topology Overview Across All Detected Fraud Clusters", width_in=5.8)
+    add_figure(ASSETS / "ui_workbench.png", "Fig. 6.1 CrimeLink Fraud Ring Explorer Inspecting CL-RING-01 Connection Map", width_in=5.8)
+    add_figure(ASSETS / "ui_all_rings.png", "Fig. 6.2 Multi-Ring Bipartite Overview Across All Detected Fraud Clusters", width_in=5.8)
 
     add_p(
-        "Fig. 6.3 illustrates the Live Complaint Analyzer tab. Submitting an unstructured Digital Arrest complaint mentioning "
-        "shared UPI handle quick.settle590@okhdfcbank extracts the identifier in real time, identifies 5 direct links to "
-        "CL-RING-01, updates total ingested cases to 106, and inserts the new complaint node into the graph. Fig. 6.4 presents "
-        "the Benchmark & Ablation dashboard displaying comparative variant performance, central mule hubs, and typology exposure.",
+        "Fig. 6.3 illustrates the Test New Complaint tab. Submitting a Fake Investment complaint mentioning shared UPI handle "
+        "quick.settle590@okhdfcbank extracts the identifier in real time, identifies 5 matching earlier complaints in "
+        "CL-RING-01, updates total complaints to 106, and inserts the new complaint node into the live graph.",
         align=WD_ALIGN_PARAGRAPH.JUSTIFY, space_before=0, space_after=6, line_spacing=1.5, size=12
     )
 
-    add_figure(ASSETS / "ui_analyzer.png", "Fig. 6.3 Real-Time Complaint Ingestion and Correlation Output in Live Analyzer", width_in=5.8)
-    add_figure(ASSETS / "ui_metrics.png", "Fig. 6.4 Benchmark Ablation Study, Mule Hubs, and Typology Exposure Dashboard", width_in=5.8)
+    add_figure(ASSETS / "ui_analyzer.png", "Fig. 6.3 Real-Time Complaint Check and Ring Correlation in Test New Complaint Tab", width_in=5.8)
 
     add_sec("6.3 Quantitative Evaluation, Ablation Study, and Scalability")
     add_p(
@@ -773,6 +771,7 @@ def build_report(toc_pages: dict[str, str] | None = None):
     for ci, w in enumerate([Inches(1.85), Inches(0.62), Inches(0.60), Inches(0.62), Inches(0.55), Inches(0.55), Inches(0.46), Inches(0.75)]):
         t_ab.columns[ci].width = w
     for ri, rdata in enumerate(ab_rows):
+        set_row_cant_split(t_ab.rows[ri])
         cells = t_ab.rows[ri].cells
         for ci, txt in enumerate(rdata):
             if ri == 0:
@@ -783,6 +782,7 @@ def build_report(toc_pages: dict[str, str] | None = None):
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT if (ci == 0 and ri > 0) else WD_ALIGN_PARAGRAPH.CENTER
             p.paragraph_format.space_before = Pt(3)
             p.paragraph_format.space_after = Pt(3)
+            p.paragraph_format.keep_with_next = True
             r = p.add_run(txt)
             r.font.name = "Times New Roman"
             r.font.size = Pt(8.5)
